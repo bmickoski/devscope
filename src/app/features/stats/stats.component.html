@@ -1,0 +1,109 @@
+﻿<main class="stats-page">
+  <section class="hero">
+    <div>
+      <p class="eyebrow">Devscope</p>
+      <h1>GitHub Stats Visualizer</h1>
+      <p class="intro">Explore a public GitHub profile through repos, languages, and commit rhythm.</p>
+    </div>
+
+    <label class="search">
+      <span>GitHub username</span>
+      <div class="search-wrap">
+        <input
+          type="search"
+          [value]="username()"
+          (input)="updateUsername($event)"
+          (keydown.enter)="searchNow()"
+          placeholder="Search username"
+          autocomplete="off"
+          aria-label="GitHub username"
+        />
+        @if (isDebouncing()) {
+          <span class="search-hint" aria-live="polite">Searching…</span>
+        }
+      </div>
+    </label>
+  </section>
+
+  <section class="section user-section" aria-label="User profile">
+    @switch (userState().status) {
+      @case ('loading') {
+        <app-skeleton [rows]="5" label="Loading user profile" />
+      }
+      @case ('error') {
+        <app-error-state title="Profile unavailable" [message]="userState().error ?? 'Unable to load profile.'" />
+      }
+      @case ('success') {
+        @if (userState().data; as user) {
+          <app-user-card [user]="user" />
+        }
+      }
+    }
+  </section>
+
+  <section class="dashboard-grid">
+    <div class="section" aria-label="Language breakdown">
+      @switch (languageState().status) {
+        @case ('loading') {
+          <app-skeleton [rows]="8" label="Loading language breakdown" />
+        }
+        @case ('error') {
+          <app-error-state title="Languages unavailable" [message]="languageState().error ?? 'Unable to load languages.'" />
+        }
+        @case ('success') {
+          @if (languageState().data; as languages) {
+            @if (languages.length > 0) {
+              <app-language-chart [languages]="languages" />
+            } @else {
+              <app-empty-state title="No language data" message="GitHub did not return language bytes for these repositories." />
+            }
+          }
+        }
+      }
+    </div>
+
+    <div class="section" aria-label="Commit activity">
+      @switch (activityState().status) {
+        @case ('loading') {
+          <app-skeleton [rows]="8" label="Loading commit activity" />
+        }
+        @case ('error') {
+          <app-error-state title="Activity unavailable" [message]="activityState().error ?? 'Unable to load activity.'" />
+        }
+        @case ('success') {
+          @if (activityState().data; as activity) {
+            @if (activity.length > 0) {
+              <app-activity-chart [activity]="activity" />
+            } @else {
+              <app-empty-state title="No activity data" message="No public non-fork repository was available for commit stats." />
+            }
+          }
+        }
+      }
+    </div>
+  </section>
+
+  <section class="section" aria-label="Top repositories">
+    @defer (on idle) {
+      @switch (reposState().status) {
+        @case ('loading') {
+          <app-skeleton [rows]="6" label="Loading top repositories" />
+        }
+        @case ('error') {
+          <app-error-state title="Repositories unavailable" [message]="reposState().error ?? 'Unable to load repositories.'" />
+        }
+        @case ('success') {
+          @if (topRepos().length > 0) {
+            <app-top-repos [repos]="topRepos()" />
+          } @else {
+            <app-empty-state title="No repositories" message="No public non-fork repositories were returned for this profile." />
+          }
+        }
+      }
+    } @placeholder {
+      <app-skeleton [rows]="6" label="Preparing top repositories" />
+    } @loading {
+      <app-skeleton [rows]="6" label="Loading top repositories" />
+    }
+  </section>
+</main>
